@@ -1,0 +1,468 @@
+{
+    "annotations": {
+      "list": []
+    },
+    "editable": true,
+    "graphTooltip": 1,
+    "panels": [
+      {
+        "type": "row",
+        "id": 1,
+        "title": "API Overview",
+        "gridPos": {
+          "h": 1,
+          "w": 24,
+          "x": 0,
+          "y": 0
+        },
+        "collapsed": false,
+        "panels": []
+      },
+      {
+        "type": "stat",
+        "id": 2,
+        "title": "Request Rate",
+        "gridPos": {
+          "h": 5,
+          "w": 6,
+          "x": 0,
+          "y": 1
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps",
+            "decimals": 2
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "expr": "sum(rate(http_requests_total[5m]))",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "type": "stat",
+        "id": 3,
+        "title": "5xx Error Rate",
+        "gridPos": {
+          "h": 5,
+          "w": 6,
+          "x": 6,
+          "y": 1
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 3
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "expr": "100 * sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 1e-9)",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "type": "stat",
+        "id": 4,
+        "title": "P95 Latency",
+        "gridPos": {
+          "h": 5,
+          "w": 6,
+          "x": 12,
+          "y": 1
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "decimals": 3
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "type": "stat",
+        "id": 5,
+        "title": "P99 Latency",
+        "gridPos": {
+          "h": 5,
+          "w": 6,
+          "x": 18,
+          "y": 1
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "decimals": 3
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "type": "timeseries",
+        "id": 6,
+        "title": "HTTP Request Rate by Endpoint",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 6
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps"
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "expr": "sum by (method, path) (rate(http_requests_total[5m]))",
+            "legendFormat": "{{method}} {{path}}",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "type": "timeseries",
+        "id": 7,
+        "title": "HTTP Status Codes",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 6
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps"
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "expr": "sum by (status_code) (rate(http_requests_total[5m]))",
+            "legendFormat": "{{status_code}}",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "id": 8,
+        "title": "Employee Service & Redis Cache",
+        "gridPos": {
+          "h": 1,
+          "w": 24,
+          "x": 0,
+          "y": 14
+        },
+        "collapsed": false,
+        "panels": []
+      },
+      {
+        "type": "stat",
+        "id": 9,
+        "title": "Employee Cache Hit Rate",
+        "gridPos": {
+          "h": 5,
+          "w": 6,
+          "x": 0,
+          "y": 15
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 2
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "expr": "100 * rate(employee_cache_hits_total[5m]) / clamp_min(rate(employee_cache_hits_total[5m]) + rate(employee_cache_misses_total[5m]), 1e-9)",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "type": "stat",
+        "id": 10,
+        "title": "Cache Errors",
+        "gridPos": {
+          "h": 5,
+          "w": 6,
+          "x": 6,
+          "y": 15
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ops",
+            "decimals": 2
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "expr": "sum(rate(employee_cache_errors_total[5m]))",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "type": "stat",
+        "id": 11,
+        "title": "Employee GET Rate",
+        "gridPos": {
+          "h": 5,
+          "w": 6,
+          "x": 12,
+          "y": 15
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ops",
+            "decimals": 2
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "expr": "rate(employee_get_total[5m])",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "type": "timeseries",
+        "id": 12,
+        "title": "Employee CRUD Operations",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 20
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ops"
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "expr": "rate(employee_create_total[5m])",
+            "legendFormat": "create",
+            "refId": "A"
+          },
+          {
+            "expr": "rate(employee_get_total[5m])",
+            "legendFormat": "get",
+            "refId": "B"
+          },
+          {
+            "expr": "rate(employee_update_total[5m])",
+            "legendFormat": "update",
+            "refId": "C"
+          },
+          {
+            "expr": "rate(employee_delete_total[5m])",
+            "legendFormat": "delete",
+            "refId": "D"
+          }
+        ]
+      },
+      {
+        "type": "timeseries",
+        "id": 13,
+        "title": "Employee Cache Operations",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 20
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ops"
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "expr": "rate(employee_cache_hits_total[5m])",
+            "legendFormat": "hits",
+            "refId": "A"
+          },
+          {
+            "expr": "rate(employee_cache_misses_total[5m])",
+            "legendFormat": "misses",
+            "refId": "B"
+          },
+          {
+            "expr": "rate(employee_cache_sets_total[5m])",
+            "legendFormat": "sets",
+            "refId": "C"
+          },
+          {
+            "expr": "rate(employee_cache_invalidations_total[5m])",
+            "legendFormat": "invalidations",
+            "refId": "D"
+          },
+          {
+            "expr": "rate(employee_cache_errors_total[5m])",
+            "legendFormat": "errors",
+            "refId": "E"
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "id": 14,
+        "title": "Application & Dependency Health",
+        "gridPos": {
+          "h": 1,
+          "w": 24,
+          "x": 0,
+          "y": 28
+        },
+        "collapsed": false,
+        "panels": []
+      },
+      {
+        "type": "timeseries",
+        "id": 15,
+        "title": "Application Info",
+        "gridPos": {
+          "h": 7,
+          "w": 12,
+          "x": 0,
+          "y": 29
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none"
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "expr": "application_info",
+            "legendFormat": "{{service}} | {{environment}} | {{version}}",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "type": "timeseries",
+        "id": 16,
+        "title": "Database Operation Errors",
+        "gridPos": {
+          "h": 7,
+          "w": 12,
+          "x": 12,
+          "y": 29
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ops",
+            "decimals": 2
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "expr": "sum(rate(db_operation_errors_total[5m]))",
+            "legendFormat": "DB errors/sec",
+            "refId": "A"
+          }
+        ]
+      }
+    ],
+    "refresh": "15s",
+    "schemaVersion": 39,
+    "tags": [
+      "travel-reimbursement",
+      "production",
+      "fastapi",
+      "prometheus",
+      "redis"
+    ],
+    "templating": {
+      "list": []
+    },
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "timezone": "browser",
+    "title": "Travel Reimbursement \u2014 Production Overview",
+    "uid": "travel-reimbursement-prod",
+    "version": 1
+  }

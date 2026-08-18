@@ -1,0 +1,30 @@
+[project]
+name = "app"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "aioboto3>=15.5.0",
+    "alembic>=1.19.1",
+    "asyncpg>=0.31.0",
+    "boto3>=1.40.61",
+    "botocore>=1.40.61",
+    "fastapi[standard]>=0.141.1",
+    "langgraph>=1.2.11",
+    "langgraph-checkpoint-postgres>=3.1.2",
+    "opentelemetry-api>=1.44.0",
+    "opentelemetry-exporter-otlp>=1.44.0",
+    "opentelemetry-instrumentation-fastapi>=0.65b0",
+    "opentelemetry-instrumentation-redis>=0.65b0",
+    "opentelemetry-instrumentation-sqlalchemy>=0.65b0",
+    "opentelemetry-sdk>=1.44.0",
+    "prometheus-client>=0.26.0",
+    "psycopg[binary]>=3.3.4",
+    "redis>=8.1.0",
+    "sqlalchemy>=2.0.52",
+    "structlog>=26.1.0",
+]
+
+[tool.fastapi]
+entrypoint = "app.main:app"
